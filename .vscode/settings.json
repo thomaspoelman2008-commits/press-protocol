@@ -1,0 +1,7 @@
+{
+  "code-runner.executorMap": {
+    "java": "cd \"$workspaceRoot\" && .\\gradlew.bat run"
+  },
+  "code-runner.runInTerminal": true,
+  "java.configuration.updateBuildConfiguration": "interactive"
+}
