@@ -1,0 +1,414 @@
+package nl.saxion.game.yourgamename;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.Preferences;
+import com.badlogic.gdx.graphics.Color;
+import nl.saxion.gameapp.GameApp;
+import nl.saxion.gameapp.screens.ScalableGameScreen;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.function.Supplier;
+
+public class YourGameScreen extends ScalableGameScreen {
+    private static final String BACKGROUND_TEXTURE = "controlRoom";
+    private static final String GAME_OVER_BACKGROUND_TEXTURE = "gameOverBackground";
+    private static final String GAME_OVER_TEXTURE = "gameOver";
+    private static final float GAME_OVER_IMAGE_WIDTH = 950;
+    private static final float GAME_OVER_IMAGE_HEIGHT = 200;
+    private static final Color GAME_OVER_BACKGROUND_TINT = new Color(0.65f, 0.65f, 0.65f, 1f);
+    private static final String HIGH_SCORE_KEY = "highScore";
+    private static final float RESET_BUTTON_WIDTH = 320;
+    private static final float RESET_BUTTON_HEIGHT = 72;
+    private static final float RESET_BUTTON_Y = 70;
+    private static final Color RESET_BUTTON_COLOR = new Color(0.12f, 0.12f, 0.12f, 0.9f);
+    private static final float[] BUTTON_X_OFFSETS = {-84, -75, 76, 86};
+    private static final float[] BUTTON_Y_OFFSETS = {-209, -103, -103, -209};
+    private static final float[] BUTTON_HIT_WIDTHS = {94, 92, 92, 92};
+    private static final float[] BUTTON_HIT_HEIGHTS = {68, 58, 58, 68};
+    private static final int BLUE_BUTTON = 0;
+    private static final int RED_BUTTON = 1;
+    private static final int GREEN_BUTTON = 2;
+    private static final int YELLOW_BUTTON = 3;
+    private static final String[] BUTTON_LABELS = {"blauw", "rood", "groen", "geel"};
+    private static final String[] BUTTON_ADJECTIVES = {"blauwe", "rode", "groene", "gele"};
+    private static final float MONITOR_X = 454;
+    private static final float MONITOR_Y = 510;
+    private static final float MONITOR_WIDTH = 375;
+    private static final float MONITOR_HEIGHT = 168;
+    private static final Color MONITOR_SCREEN_COLOR = new Color(0.01f, 0.02f, 0.05f, 0.92f);
+    private static final float START_TIME_SECONDS = 15f;
+    private static final float TIME_DECREASE_PER_INSTRUCTION = 0.5f;
+    private static final float MIN_TIME_SECONDS = 3f;
+
+    private static final class Instruction {
+        private final String prompt;
+        private final String hint;
+        // Knoppen binnen één stap mogen in elke volgorde; verschillende stappen hebben wel een vaste volgorde.
+        private final int[][] buttonSteps;
+        private final int requiredPresses;
+
+        private Instruction(String prompt, String hint, int[]... buttonSteps) {
+            this.prompt = prompt;
+            this.hint = hint;
+            this.buttonSteps = buttonSteps;
+            int presses = 0;
+            for (int[] step : buttonSteps) {
+                presses += step.length;
+            }
+            this.requiredPresses = presses;
+        }
+    }
+
+    private final Random random = new Random();
+    private Preferences preferences;
+    private int score;
+    private int highScore;
+    private Instruction currentInstruction;
+    private int currentStep;
+    private boolean[] pressedButtons;
+    private int instructionProgress;
+    private float timeRemaining;
+    private boolean gameOver;
+
+    public YourGameScreen() {
+        super(1280, 720);
+    }
+
+    @Override
+    public void show() {
+        GameApp.addTexture(BACKGROUND_TEXTURE, "textures/Griezelige controlekamer met knoppen.png");
+        GameApp.addTexture(GAME_OVER_BACKGROUND_TEXTURE, "textures/Designer.png");
+        GameApp.addTexture(GAME_OVER_TEXTURE, "textures/game_over-removebg-preview.png");
+        GameApp.addFont("basic", "fonts/basic.ttf", 20);
+        GameApp.addFont("gameOverScores", "fonts/basic.ttf", 40);
+        preferences = Gdx.app.getPreferences("your-game");
+        highScore = preferences.getInteger(HIGH_SCORE_KEY, 0);
+        score = 0;
+        gameOver = false;
+        createNextInstruction();
+    }
+
+    @Override
+    public void render(float delta) {
+        super.render(delta);
+
+        float centerX = getWorldWidth() / 2;
+        float centerY = getWorldHeight() / 2;
+
+        if (!gameOver) {
+            timeRemaining -= delta;
+            if (timeRemaining <= 0) {
+                timeRemaining = 0;
+                startGameOver();
+            }
+        }
+
+        if (GameApp.isButtonJustPressed(Input.Buttons.LEFT)) {
+            if (gameOver) {
+                if (isResetButtonClicked(getMouseX(), getMouseY(), centerX)) {
+                    resetGame();
+                }
+            } else {
+                int pressedButton = getPressedButton(getMouseX(), getMouseY(), centerX, centerY);
+                if (pressedButton >= 0) {
+                    handleButtonPress(pressedButton);
+                }
+            }
+        }
+
+        GameApp.clearScreen("black");
+        if (gameOver) {
+            GameApp.startSpriteRendering();
+            GameApp.getSpriteBatch().setColor(GAME_OVER_BACKGROUND_TINT);
+            GameApp.drawTexture(GAME_OVER_BACKGROUND_TEXTURE, 0, 0, getWorldWidth(), getWorldHeight());
+            GameApp.getSpriteBatch().setColor(Color.WHITE);
+            GameApp.drawTexture(
+                    GAME_OVER_TEXTURE,
+                    (getWorldWidth() - GAME_OVER_IMAGE_WIDTH) / 2,
+                    (getWorldHeight() - GAME_OVER_IMAGE_HEIGHT) / 2,
+                    GAME_OVER_IMAGE_WIDTH,
+                    GAME_OVER_IMAGE_HEIGHT
+            );
+            GameApp.endSpriteRendering();
+
+            GameApp.startShapeRenderingFilled();
+            GameApp.drawRect(
+                    centerX - RESET_BUTTON_WIDTH / 2,
+                    RESET_BUTTON_Y - RESET_BUTTON_HEIGHT / 2,
+                    RESET_BUTTON_WIDTH,
+                    RESET_BUTTON_HEIGHT,
+                    RESET_BUTTON_COLOR
+            );
+            GameApp.endShapeRendering();
+
+            GameApp.startSpriteRendering();
+            GameApp.drawTextCentered(
+                    "gameOverScores",
+                    "Score: " + score,
+                    centerX,
+                    (getWorldHeight() - GAME_OVER_IMAGE_HEIGHT) / 2 - 45,
+                    Color.WHITE
+            );
+            GameApp.drawTextCentered(
+                    "gameOverScores",
+                    "High score: " + highScore,
+                    centerX,
+                    (getWorldHeight() - GAME_OVER_IMAGE_HEIGHT) / 2 - 95,
+                    Color.WHITE
+            );
+            GameApp.drawTextCentered("basic", "Opnieuw spelen", centerX, RESET_BUTTON_Y - 7, Color.WHITE);
+            GameApp.endSpriteRendering();
+            return;
+        }
+
+        GameApp.startSpriteRendering();
+        GameApp.drawTexture(BACKGROUND_TEXTURE, 0, 0, getWorldWidth(), getWorldHeight());
+        GameApp.endSpriteRendering();
+
+        GameApp.startShapeRenderingFilled();
+        GameApp.drawRect(MONITOR_X, MONITOR_Y, MONITOR_WIDTH, MONITOR_HEIGHT, MONITOR_SCREEN_COLOR);
+        GameApp.endShapeRendering();
+
+        GameApp.startSpriteRendering();
+        GameApp.drawText("basic", "Score: " + score + "   High score: " + highScore, 20, getWorldHeight() - 20, Color.WHITE);
+        GameApp.drawTextCentered("basic", "INSTRUCTIES", centerX, MONITOR_Y + MONITOR_HEIGHT - 18, Color.WHITE);
+        GameApp.drawTextCentered("basic", currentInstruction.prompt, centerX, MONITOR_Y + 118, Color.WHITE);
+        GameApp.drawTextCentered("basic", currentInstruction.hint, centerX, MONITOR_Y + 94, "amber-500");
+        GameApp.drawTextCentered("basic", "Voortgang: " + instructionProgress + "/" + currentInstruction.requiredPresses, centerX, MONITOR_Y + 70, Color.WHITE);
+        GameApp.drawTextCentered("basic", String.format(java.util.Locale.ROOT, "Tijd: %.1f s", timeRemaining), centerX, MONITOR_Y + 46, Color.WHITE);
+        GameApp.endSpriteRendering();
+    }
+
+    private void startGameOver() {
+        gameOver = true;
+    }
+
+    private void resetGame() {
+        score = 0;
+        gameOver = false;
+        createNextInstruction();
+    }
+
+    private void createNextInstruction() {
+        currentInstruction = createInstruction();
+        currentStep = 0;
+        pressedButtons = new boolean[BUTTON_LABELS.length];
+        instructionProgress = 0;
+        timeRemaining = Math.max(
+                MIN_TIME_SECONDS,
+                START_TIME_SECONDS - score * TIME_DECREASE_PER_INSTRUCTION
+        );
+    }
+
+    private Instruction createInstruction() {
+        List<Supplier<Instruction>> instructionMethods = new ArrayList<>();
+        // Elke verwijzing is een instructiemethode; per level wordt er willekeurig één gekozen.
+        instructionMethods.add(this::createDirectColorInstruction);
+        instructionMethods.add(this::createPurpleInstruction);
+        instructionMethods.add(this::createOrangeInstruction);
+        instructionMethods.add(this::createTurquoiseInstruction);
+        instructionMethods.add(this::createLimeGreenInstruction);
+
+        if (score >= 3) {
+            instructionMethods.add(this::createRepeatButtonInstruction);
+            instructionMethods.add(this::createOrderedPairInstruction);
+            instructionMethods.add(this::createPurpleThenGreenInstruction);
+            instructionMethods.add(this::createOrangeThenBlueInstruction);
+            instructionMethods.add(this::createYellowRedYellowInstruction);
+            instructionMethods.add(this::createTurquoiseThenRedInstruction);
+            instructionMethods.add(this::createPurpleTwiceInstruction);
+            instructionMethods.add(this::createTrafficLightInstruction);
+            instructionMethods.add(this::pressColorLight);
+        }
+
+        return instructionMethods.get(random.nextInt(instructionMethods.size())).get();
+    }
+
+    private Instruction createDirectColorInstruction() {
+        int button = random.nextInt(BUTTON_LABELS.length);
+        return new Instruction(
+                "Druk op de " + BUTTON_ADJECTIVES[button] + " knop.",
+                "",
+                buttonStep(button)
+        );
+    }
+
+    private Instruction createPurpleInstruction() {
+        return new Instruction("Druk op paars.", "Paars = rood + blauw.", buttonStep(RED_BUTTON, BLUE_BUTTON));
+    }
+
+    private Instruction createOrangeInstruction() {
+        return new Instruction("Druk op oranje.", "Oranje = rood + geel.", buttonStep(RED_BUTTON, YELLOW_BUTTON));
+    }
+
+    private Instruction createTurquoiseInstruction() {
+        return new Instruction("Druk op turquoise.", "Turquoise = blauw + groen.", buttonStep(BLUE_BUTTON, GREEN_BUTTON));
+    }
+
+    private Instruction createLimeGreenInstruction() {
+        return new Instruction("Druk op limoengroen.", "Limoengroen = groen + geel.", buttonStep(GREEN_BUTTON, YELLOW_BUTTON));
+    }
+
+    private Instruction pressColorLight() {
+        return new Instruction(
+                "Welke kleur is het licht uit de deur?",
+                "",
+                buttonStep(GREEN_BUTTON)
+        );
+    }
+
+    private Instruction createRepeatButtonInstruction() {
+        int button = random.nextInt(BUTTON_LABELS.length);
+        return new Instruction(
+                "Druk twee keer op " + BUTTON_LABELS[button] + ".",
+                "Blijf op dezelfde knop drukken.",
+                buttonStep(button),
+                buttonStep(button)
+        );
+    }
+
+    private Instruction createOrderedPairInstruction() {
+        int firstButton = random.nextInt(BUTTON_LABELS.length);
+        int secondButton = (firstButton + 1 + random.nextInt(BUTTON_LABELS.length - 1)) % BUTTON_LABELS.length;
+        return new Instruction(
+                "Eerst " + BUTTON_LABELS[firstButton] + ", daarna " + BUTTON_LABELS[secondButton] + ".",
+                "De volgorde is belangrijk.",
+                buttonStep(firstButton),
+                buttonStep(secondButton)
+        );
+    }
+
+    private Instruction createPurpleThenGreenInstruction() {
+        return new Instruction(
+                "Maak paars en druk daarna op groen.",
+                "Paars = rood + blauw.",
+                buttonStep(RED_BUTTON, BLUE_BUTTON),
+                buttonStep(GREEN_BUTTON)
+        );
+    }
+
+    private Instruction createOrangeThenBlueInstruction() {
+        return new Instruction(
+                "Maak oranje en druk daarna op blauw.",
+                "Oranje = rood + geel.",
+                buttonStep(RED_BUTTON, YELLOW_BUTTON),
+                buttonStep(BLUE_BUTTON)
+        );
+    }
+
+    private Instruction createYellowRedYellowInstruction() {
+        return new Instruction(
+                "Druk op geel, rood, geel.",
+                "Volg het patroon precies.",
+                buttonStep(YELLOW_BUTTON),
+                buttonStep(RED_BUTTON),
+                buttonStep(YELLOW_BUTTON)
+        );
+    }
+
+    private Instruction createTurquoiseThenRedInstruction() {
+        return new Instruction(
+                "Maak turquoise en druk daarna op rood.",
+                "Turquoise = blauw + groen.",
+                buttonStep(BLUE_BUTTON, GREEN_BUTTON),
+                buttonStep(RED_BUTTON)
+        );
+    }
+
+    private Instruction createPurpleTwiceInstruction() {
+        return new Instruction(
+                "Maak twee keer paars.",
+                "Elke keer: rood + blauw.",
+                buttonStep(RED_BUTTON, BLUE_BUTTON),
+                buttonStep(RED_BUTTON, BLUE_BUTTON)
+        );
+    }
+
+    private Instruction createTrafficLightInstruction() {
+        return new Instruction(
+                "Stoplichtpatroon: rood, geel, groen.",
+                "Druk in deze volgorde.",
+                buttonStep(RED_BUTTON),
+                buttonStep(YELLOW_BUTTON),
+                buttonStep(GREEN_BUTTON)
+        );
+    }
+
+    private void handleButtonPress(int pressedButton) {
+        int[] requiredButtons = currentInstruction.buttonSteps[currentStep];
+        if (!containsButton(requiredButtons, pressedButton) || pressedButtons[pressedButton]) {
+            startGameOver();
+            return;
+        }
+
+        pressedButtons[pressedButton] = true;
+        instructionProgress++;
+        if (allButtonsPressed(requiredButtons)) {
+            currentStep++;
+            pressedButtons = new boolean[BUTTON_LABELS.length];
+            if (currentStep == currentInstruction.buttonSteps.length) {
+                score++;
+                if (score > highScore) {
+                    highScore = score;
+                    preferences.putInteger(HIGH_SCORE_KEY, highScore);
+                    preferences.flush();
+                }
+                createNextInstruction();
+            }
+        }
+    }
+
+    private int[] buttonStep(int... buttons) {
+        return buttons;
+    }
+
+    private boolean containsButton(int[] buttons, int pressedButton) {
+        for (int button : buttons) {
+            if (button == pressedButton) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean allButtonsPressed(int[] buttons) {
+        for (int button : buttons) {
+            if (!pressedButtons[button]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private int getPressedButton(float mouseX, float mouseY, float centerX, float centerY) {
+        for (int i = 0; i < BUTTON_LABELS.length; i++) {
+            float dx = mouseX - (centerX + BUTTON_X_OFFSETS[i]);
+            float dy = mouseY - (centerY + BUTTON_Y_OFFSETS[i]);
+            float normalizedX = dx / (BUTTON_HIT_WIDTHS[i] / 2);
+            float normalizedY = dy / (BUTTON_HIT_HEIGHTS[i] / 2);
+            if (normalizedX * normalizedX + normalizedY * normalizedY <= 1) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private boolean isResetButtonClicked(float mouseX, float mouseY, float centerX) {
+        return mouseX >= centerX - RESET_BUTTON_WIDTH / 2
+                && mouseX <= centerX + RESET_BUTTON_WIDTH / 2
+                && mouseY >= RESET_BUTTON_Y - RESET_BUTTON_HEIGHT / 2
+                && mouseY <= RESET_BUTTON_Y + RESET_BUTTON_HEIGHT / 2;
+    }
+
+    @Override
+    public void hide() {
+        GameApp.disposeFont("basic");
+        GameApp.disposeFont("gameOverScores");
+        GameApp.disposeTexture(BACKGROUND_TEXTURE);
+        GameApp.disposeTexture(GAME_OVER_BACKGROUND_TEXTURE);
+        GameApp.disposeTexture(GAME_OVER_TEXTURE);
+    }
+}
