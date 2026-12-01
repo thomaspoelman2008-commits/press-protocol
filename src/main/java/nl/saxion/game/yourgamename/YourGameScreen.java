@@ -46,17 +46,30 @@ public class YourGameScreen extends ScalableGameScreen {
     private static final class Instruction {
         private final String prompt;
         private final String hint;
+        private final Color promptColor;
         // Knoppen binnen één stap mogen in elke volgorde; verschillende stappen hebben wel een vaste volgorde.
         private final int[][] buttonSteps;
+        private final boolean[] anyButtonSteps;
         private final int requiredPresses;
 
         private Instruction(String prompt, String hint, int[]... buttonSteps) {
+            this(prompt, hint, Color.WHITE, false, buttonSteps);
+        }
+
+        private Instruction(String prompt, String hint, boolean anyButtonPerStep, int[]... buttonSteps) {
+            this(prompt, hint, Color.WHITE, anyButtonPerStep, buttonSteps);
+        }
+
+        private Instruction(String prompt, String hint, Color promptColor, boolean anyButtonPerStep, int[]... buttonSteps) {
             this.prompt = prompt;
             this.hint = hint;
+            this.promptColor = promptColor;
             this.buttonSteps = buttonSteps;
+            this.anyButtonSteps = new boolean[buttonSteps.length];
             int presses = 0;
-            for (int[] step : buttonSteps) {
-                presses += step.length;
+            for (int i = 0; i < buttonSteps.length; i++) {
+                this.anyButtonSteps[i] = anyButtonPerStep;
+                presses += anyButtonPerStep ? 1 : buttonSteps[i].length;
             }
             this.requiredPresses = presses;
         }
@@ -175,7 +188,7 @@ public class YourGameScreen extends ScalableGameScreen {
         GameApp.startSpriteRendering();
         GameApp.drawText("basic", "Score: " + score + "   High score: " + highScore, 20, getWorldHeight() - 20, Color.WHITE);
         GameApp.drawTextCentered("basic", "INSTRUCTIES", centerX, MONITOR_Y + MONITOR_HEIGHT - 18, Color.WHITE);
-        GameApp.drawTextCentered("basic", currentInstruction.prompt, centerX, MONITOR_Y + 118, Color.WHITE);
+        GameApp.drawTextCentered("basic", currentInstruction.prompt, centerX, MONITOR_Y + 118, currentInstruction.promptColor);
         GameApp.drawTextCentered("basic", currentInstruction.hint, centerX, MONITOR_Y + 94, "amber-500");
         GameApp.drawTextCentered("basic", "Voortgang: " + instructionProgress + "/" + currentInstruction.requiredPresses, centerX, MONITOR_Y + 70, Color.WHITE);
         GameApp.drawTextCentered("basic", String.format(java.util.Locale.ROOT, "Tijd: %.1f s", timeRemaining), centerX, MONITOR_Y + 46, Color.WHITE);
@@ -218,9 +231,9 @@ public class YourGameScreen extends ScalableGameScreen {
             instructionMethods.add(this::createPurpleThenGreenInstruction);
             instructionMethods.add(this::createOrangeThenBlueInstruction);
             instructionMethods.add(this::createYellowRedYellowInstruction);
-            instructionMethods.add(this::createTurquoiseThenRedInstruction);
-            instructionMethods.add(this::createPurpleTwiceInstruction);
-            instructionMethods.add(this::createTrafficLightInstruction);
+            instructionMethods.add(this::druknietopgroen);
+            instructionMethods.add(this::druknietoprood);
+            instructionMethods.add(this::geenblauw);
             instructionMethods.add(this::pressColorLight);
         }
 
@@ -309,55 +322,63 @@ public class YourGameScreen extends ScalableGameScreen {
         );
     }
 
-    private Instruction createTurquoiseThenRedInstruction() {
+    private Instruction druknietopgroen() {
         return new Instruction(
-                "Maak turquoise en druk daarna op rood.",
-                "Turquoise = blauw + groen.",
-                buttonStep(BLUE_BUTTON, GREEN_BUTTON),
-                buttonStep(RED_BUTTON)
+                "dont press green",
+                "druk niet op groen",
+                Color.GREEN,
+                true,
+                buttonStep(BLUE_BUTTON, YELLOW_BUTTON, RED_BUTTON)
         );
     }
 
-    private Instruction createPurpleTwiceInstruction() {
+    private Instruction druknietoprood() {
         return new Instruction(
-                "Maak twee keer paars.",
-                "Elke keer: rood + blauw.",
-                buttonStep(RED_BUTTON, BLUE_BUTTON),
-                buttonStep(RED_BUTTON, BLUE_BUTTON)
+                "Klik op een knop, behalve rood.",
+                "",
+                true,
+                buttonStep(BLUE_BUTTON, GREEN_BUTTON, YELLOW_BUTTON)
         );
     }
 
-    private Instruction createTrafficLightInstruction() {
+    private Instruction geenblauw() {
         return new Instruction(
-                "Stoplichtpatroon: rood, geel, groen.",
-                "Druk in deze volgorde.",
-                buttonStep(RED_BUTTON),
-                buttonStep(YELLOW_BUTTON),
-                buttonStep(GREEN_BUTTON)
+                "QUIKLY PRESS EVERYTHING!! except blue",
+                "",
+                Color.BLUE,
+                false,
+                buttonStep(RED_BUTTON, YELLOW_BUTTON, GREEN_BUTTON)
         );
     }
 
     private void handleButtonPress(int pressedButton) {
         int[] requiredButtons = currentInstruction.buttonSteps[currentStep];
-        if (!containsButton(requiredButtons, pressedButton) || pressedButtons[pressedButton]) {
+        if (!containsButton(requiredButtons, pressedButton)
+                || (!currentInstruction.anyButtonSteps[currentStep] && pressedButtons[pressedButton])) {
             startGameOver();
             return;
         }
 
-        pressedButtons[pressedButton] = true;
         instructionProgress++;
-        if (allButtonsPressed(requiredButtons)) {
+        if (currentInstruction.anyButtonSteps[currentStep]) {
             currentStep++;
             pressedButtons = new boolean[BUTTON_LABELS.length];
-            if (currentStep == currentInstruction.buttonSteps.length) {
-                score++;
-                if (score > highScore) {
-                    highScore = score;
-                    preferences.putInteger(HIGH_SCORE_KEY, highScore);
-                    preferences.flush();
-                }
-                createNextInstruction();
+        } else {
+            pressedButtons[pressedButton] = true;
+            if (allButtonsPressed(requiredButtons)) {
+                currentStep++;
+                pressedButtons = new boolean[BUTTON_LABELS.length];
             }
+        }
+
+        if (currentStep == currentInstruction.buttonSteps.length) {
+            score++;
+            if (score > highScore) {
+                highScore = score;
+                preferences.putInteger(HIGH_SCORE_KEY, highScore);
+                preferences.flush();
+            }
+            createNextInstruction();
         }
     }
 
