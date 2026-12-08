@@ -50,6 +50,9 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
 
         public static int level = 0;
 
+        // gameover boolean.
+        private boolean isGameOver = false;
+
         //levels object (reynout)
         String[] levels = {
             // Dit is de lijst van taken die de speler kan krijgen. (elk level)
@@ -217,7 +220,7 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
 
     //code van , fred jumpscare.
     private void gameOver() {
-
+        isGameOver = true;
     }
 
     //code game over
