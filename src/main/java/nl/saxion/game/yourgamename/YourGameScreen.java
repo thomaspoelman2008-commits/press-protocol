@@ -243,9 +243,9 @@ public class YourGameScreen extends ScalableGameScreen {
         List<Supplier<Instruction>> instructionMethods = new ArrayList<>();
         // Elke verwijzing is een instructiemethode; per level wordt er willekeurig één gekozen.
         instructionMethods.add(this::createDirectColorInstruction);
-        instructionMethods.add(this::createPurpleInstruction);
-        instructionMethods.add(this::createOrangeInstruction);
-        instructionMethods.add(this::createTurquoiseInstruction);
+        instructionMethods.add(this::createNonPrimaryColorInstruction);
+        instructionMethods.add(this::dubbelstenen);
+        instructionMethods.add(this::rattenTellenInstruction);
         instructionMethods.add(this::ratknop);
 
         if (score >= 3) {
@@ -273,22 +273,43 @@ public class YourGameScreen extends ScalableGameScreen {
         );
     }
 
-    private Instruction createPurpleInstruction() {
-        return new Instruction("Druk op paars.", "Paars = rood + blauw.", buttonStep(RED_BUTTON, BLUE_BUTTON));
+    private Instruction createNonPrimaryColorInstruction() {
+        return new Instruction(
+                "Klik op de kleur die geen primaire kleur is.",
+                
+                buttonStep(GREEN_BUTTON)
+        );
     }
 
-    private Instruction createOrangeInstruction() {
-        return new Instruction("Druk op oranje.", "Oranje = rood + geel.", buttonStep(RED_BUTTON, YELLOW_BUTTON));
+    private Instruction dubbelstenen() {
+        int[] anyButton = buttonStep(BLUE_BUTTON, RED_BUTTON, GREEN_BUTTON, YELLOW_BUTTON);
+        return new Instruction(
+                "Tel de ogen van twee dobbelsteen-zijden op.",
+                
+                true,
+                anyButton,
+                anyButton,
+                anyButton,
+                anyButton,
+                anyButton,
+                anyButton,
+                anyButton
+        );
     }
 
-    private Instruction createTurquoiseInstruction() {
-        return new Instruction("Druk op turquoise.", "Turquoise = blauw + groen.", buttonStep(BLUE_BUTTON, GREEN_BUTTON));
+    private Instruction rattenTellenInstruction() {
+        return new Instruction(
+                "Kijk naar de achtergrond, tel de ratten en klik even vaak op een knop.",
+                "Het aantal ratten is willekeurig: 0, 1 of 3.",
+                true,
+                buttonStep(BLUE_BUTTON, RED_BUTTON, GREEN_BUTTON, YELLOW_BUTTON)
+        );
     }
 
     private Instruction ratknop() {
         return new Instruction(
                 "only press when you see a rat.",
-                "Druk op een knop zodra de rat verschijnt.",
+                "Druk altijd op een knop zodra de rat verschijnt.",
                 true,
                 buttonStep(BLUE_BUTTON, RED_BUTTON, GREEN_BUTTON, YELLOW_BUTTON)
         );
