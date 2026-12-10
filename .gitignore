@@ -167,8 +167,3 @@ Thumbs.db
 **/build/
 
 /out/
-
-
-
-bin/
-gradle.properties

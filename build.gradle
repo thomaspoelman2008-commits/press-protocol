@@ -16,8 +16,11 @@ dependencies {
 
 application {
     mainClass = 'nl.saxion.game.Main'
-    if (System.getProperty("os.name").toLowerCase().contains("mac")) {
-        applicationDefaultJvmArgs = ["-XstartOnFirstThread"]
+
+    // Set JVM args based on OS
+    applicationDefaultJvmArgs = []
+    if (System.properties['os.name'].toLowerCase().contains('mac')) {
+        applicationDefaultJvmArgs += "-XstartOnFirstThread"
     }
 }
 

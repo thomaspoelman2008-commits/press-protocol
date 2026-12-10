@@ -1,14 +1,16 @@
 package nl.saxion.game;
 
-import nl.saxion.game.pressprotocol.PressProtocolGameScreen;
+import nl.saxion.game.yourgamename.YourGameScreen;
+import nl.saxion.game.yourgamename.MainMenuScreen;
 import nl.saxion.gameapp.GameApp;
 
 public class Main {
     public static void main(String[] args) {
         // Add screens
-        GameApp.addScreen("PressProtocol", new PressProtocolGameScreen());
+        GameApp.addScreen("MainMenuScreen", new MainMenuScreen());
+        GameApp.addScreen("YourGameScreen", new YourGameScreen());
 
-        // Start game loop and show game screen
-        GameApp.start("Press Protocol", 650, 650, 60, false, "PressProtocol");
+        // Start game loop and show main menu screen
+        GameApp.start("Your Game Name", 800, 450, 60, false, "MainMenuScreen");
     }
 }
