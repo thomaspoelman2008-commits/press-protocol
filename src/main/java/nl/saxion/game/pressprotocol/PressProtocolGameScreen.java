@@ -121,7 +121,7 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
         GameApp.addFont("roboto64","fonts/Roboto_SemiBold.ttf", 64);
         GameApp.addFont("roboto12","fonts/Roboto_SemiBold.ttf", 12);
         GameApp.addTexture("background", "textures/Background.jpg");
-        GameApp.addTexture("gameOverImage", "textures/game_over-removebg-preview.png");
+        GameApp.addTexture("gameOverImage", "textures/Designer.png");
         GameApp.addSound("gameOverSound", "audio/gameOverSound.wav");
         isGameOver = false;
         gameOverTimer = 0f;
@@ -150,19 +150,12 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
             GameApp.clearScreen("black");
             GameApp.startSpriteRendering();
 
-            float imageWidth = GameApp.getTextureWidth("gameOverImage");
-            float imageHeight = GameApp.getTextureHeight("gameOverImage");
-            float scale = Math.min(
-                getWorldWidth() * 0.8f / imageWidth,
-                getWorldHeight() * 0.8f / imageHeight
-            );
-
-            GameApp.drawTextureCentered(
+            GameApp.drawTexture(
                 "gameOverImage",
-                getWorldWidth() / 2f,
-                getWorldHeight() / 2f,
-                imageWidth * scale,
-                imageHeight * scale
+                0,
+                0,
+                getWorldWidth(),
+                getWorldHeight()
             );
 
             GameApp.endSpriteRendering();
