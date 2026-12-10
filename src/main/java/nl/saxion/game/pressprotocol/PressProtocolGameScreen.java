@@ -142,8 +142,8 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
 
 
         //level nummer is regel nummer -120
+        new Instruction("Press the yellow or Green button 0o 017 times",Color.WHITE, new AmoundPressed(-1,6,-1,0, true)),
         new Instruction("QUIKLY PRESS ANY BUTTON 30 TIMES!!",Color.WHITE, new AmoundPressed(7,0,0,0, true)),
-        new Instruction("Press the yellow or Green button 0o 017 times",Color.WHITE, new AmoundPressed(-1,15,-1,0, true)),
         new Instruction("Klik 1 keer, niet op geel", Color.WHITE, new AmoundPressed(0, 0, 2, -1 )),
         new Instruction("Druk 15 keer.", Color.WHITE, new AmoundPressed(7,8,0,0, true)),
         new Instruction("Druk op paars.", Color.WHITE, new AmoundPressed(1,1,0,0)),
@@ -198,7 +198,6 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
 
             if (remainingTime <= 0) {
                 System.out.println("Time's up!");
-
                 //wanneer timer over is check of goed aantal knoppen ingeklikt
                 if(!checkUserInputAmound()) gameOver();
                 levelLength -= decresingAmount;
@@ -234,10 +233,10 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
             if(leftButtonPressed) pressButton("red");
         }; if (afstandCirkel2 <= CIRCLE_RADIUS && leftButtonDown) {
             GameApp.drawCircle(CIRCLE2_X, CIRCLE2_Y, CIRCLE_RADIUS, "gray-200");
-            if(leftButtonPressed) pressButton("blue");
+            if(leftButtonPressed) pressButton("green");
         }; if (afstandCirkel3 <= CIRCLE_RADIUS && leftButtonDown) {
             GameApp.drawCircle(CIRCLE3_X, CIRCLE3_Y, CIRCLE_RADIUS, "gray-200");
-            if(leftButtonPressed) pressButton("green");
+            if(leftButtonPressed) pressButton("blue");
         }; if (afstandCirkel4 <= CIRCLE_RADIUS && leftButtonDown) {
             GameApp.drawCircle(CIRCLE4_X, CIRCLE4_Y, CIRCLE_RADIUS, "gray-200");
             if(leftButtonPressed) pressButton("yellow");
@@ -333,7 +332,7 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
 
     //laat zien hoe veel tijd over is
     public void displayTimeLeft() {
-        String timeLeft = "Hallo - time left: " + remainingTime;// (int) Math.ceil(remainingTime);
+        String timeLeft = "Hallo - time left: " + (Math.ceil(remainingTime * 100.0) / 100.0);// (int) Math.ceil(remainingTime);
         GameApp.drawText(
             "roboto64",
             timeLeft,
