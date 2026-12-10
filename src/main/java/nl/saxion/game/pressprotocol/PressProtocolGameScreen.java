@@ -50,8 +50,11 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
 
         public static int level = 0;
 
-        // gameover boolean.
+        // gameover variabelen.
         private boolean isGameOver = false;
+        private float gameOverTimer = 0f;
+        private long gameOverSoundId = -1L;
+        private static final float GAME_OVER_DURATION = 3f;
 
         //levels object (reynout)
         String[] levels = {
@@ -113,11 +116,16 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
 
     @Override
     public void show() {
-        GameApp.addFont("roboto","src/main/resources/fonts/Roboto_SemiBold.ttf", 16);
-        GameApp.addFont("roboto32","src/main/resources/fonts/Roboto_SemiBold.ttf", 32);
-        GameApp.addFont("roboto64","src/main/resources/fonts/Roboto_SemiBold.ttf", 64);
-        GameApp.addFont("roboto12","src/main/resources/fonts/Roboto_SemiBold.ttf", 12);
+        GameApp.addFont("roboto","fonts/Roboto_SemiBold.ttf", 16);
+        GameApp.addFont("roboto32","fonts/Roboto_SemiBold.ttf", 32);
+        GameApp.addFont("roboto64","fonts/Roboto_SemiBold.ttf", 64);
+        GameApp.addFont("roboto12","fonts/Roboto_SemiBold.ttf", 12);
         GameApp.addTexture("background", "textures/Background.jpg");
+        GameApp.addTexture("gameOverImage", "textures/game_over-removebg-preview.png");
+        GameApp.addSound("gameOverSound", "audio/gameOverSound.wav");
+        isGameOver = false;
+        gameOverTimer = 0f;
+        gameOverSoundId = -1L;
         remainingTime = 5d;
     }
 
@@ -125,6 +133,37 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
     public void render(float delta) { //delta is de frame duur in ms — volgensmij?
         GameApp.setResizable(true);
         super.render(delta);
+
+        //game over code.
+        if (isGameOver) {
+            gameOverTimer -= delta;
+            GameApp.clearScreen("black");
+            GameApp.startSpriteRendering();
+
+            float imageWidth = GameApp.getTextureWidth("gameOverImage");
+            float imageHeight = GameApp.getTextureHeight("gameOverImage");
+            float scale = Math.min(
+                getWorldWidth() * 0.8f / imageWidth,
+                getWorldHeight() * 0.8f / imageHeight
+            );
+
+            GameApp.drawTextureCentered(
+                "gameOverImage",
+                getWorldWidth() / 2f,
+                getWorldHeight() / 2f,
+                imageWidth * scale,
+                imageHeight * scale
+            );
+
+            GameApp.endSpriteRendering();
+
+            if (gameOverTimer <= 0f && gameOverSoundId != -1L) {
+                GameApp.stopSound(gameOverSoundId);
+                gameOverSoundId = -1L;
+            }
+            return;
+        }
+
         GameApp.clearScreen();
         GameApp.startShapeRenderingFilled();
         GameApp.startSpriteRendering();
@@ -134,7 +173,6 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
         mouseY = (int)SCREEN_WORLD_HEIGHT - GameApp.getMousePositionInWindowY();
 
         boolean leftButtonDown = GameApp.isButtonPressed(Input.Buttons.LEFT);
-        boolean rightButtonDown = GameApp.isButtonPressed(Input.Buttons.RIGHT);
 
         //reynouts code, tel af per delta (timer die afteld)
         remainingTime -= delta;
@@ -191,7 +229,13 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
     }
     @Override
     public void hide() {
-        GameApp.disposeTexture("Background");
+        if (gameOverSoundId != -1L) {
+            GameApp.stopSound(gameOverSoundId);
+            gameOverSoundId = -1L;
+        }
+        GameApp.disposeSound("gameOverSound");
+        GameApp.disposeTexture("background");
+        GameApp.disposeTexture("gameOverImage");
         GameApp.disposeFont("roboto32");
         GameApp.disposeFont("roboto64");
         GameApp.disposeFont("roboto");
@@ -220,7 +264,11 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
 
     //code van , fred jumpscare.
     private void gameOver() {
+        if (isGameOver) return;
+
         isGameOver = true;
+        gameOverTimer = GAME_OVER_DURATION;
+        gameOverSoundId = GameApp.playSound("gameOverSound");
     }
 
     //code game over
