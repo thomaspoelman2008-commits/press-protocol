@@ -276,7 +276,7 @@ public class YourGameScreen extends ScalableGameScreen {
     private Instruction createNonPrimaryColorInstruction() {
         return new Instruction(
                 "Klik op de kleur die geen primaire kleur is.",
-                
+                "",
                 buttonStep(GREEN_BUTTON)
         );
     }
@@ -285,7 +285,7 @@ public class YourGameScreen extends ScalableGameScreen {
         int[] anyButton = buttonStep(BLUE_BUTTON, RED_BUTTON, GREEN_BUTTON, YELLOW_BUTTON);
         return new Instruction(
                 "Tel de ogen van twee dobbelsteen-zijden op.",
-                
+                "",
                 true,
                 anyButton,
                 anyButton,
