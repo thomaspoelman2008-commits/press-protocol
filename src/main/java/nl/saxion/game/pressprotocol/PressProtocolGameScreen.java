@@ -136,6 +136,16 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
 
         //game over code.
         if (isGameOver) {
+            if (isAnyKeyJustPressed()) {
+                isGameOver = false;
+                remainingTime = 5d;
+                if (gameOverSoundId != -1L) {
+                    GameApp.stopSound(gameOverSoundId);
+                    gameOverSoundId = -1L;
+                }
+                return;
+            }
+
             gameOverTimer -= delta;
             GameApp.clearScreen("black");
             GameApp.startSpriteRendering();
@@ -251,6 +261,16 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
     //functie voor afstand tussen 2 punten — combinatie van punt1(x1,y1) en punt2(x2,y2).
     public double hypotenuse (double  x1, double y1, double x2 , double y2) {
         return Math.sqrt(Math.pow((x1-x2), 2) + Math.pow((y1-y2), 2));
+    }
+
+    // functie die checkt of een toets net is ingedrukt, door alle keycodes te checken.
+    private boolean isAnyKeyJustPressed() {
+        for (int keyCode = 0; keyCode <= Input.Keys.MAX_KEYCODE; keyCode++) {
+            if (GameApp.isKeyJustPressed(keyCode)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     //omdat text links onder begint met tekenen gebruiken we helper functie die de text centrum voor x en y returns..
