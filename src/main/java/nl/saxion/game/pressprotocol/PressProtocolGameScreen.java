@@ -141,13 +141,47 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
         // Dit is de lijst van taken die de speler kan krijgen. (elk level)
 
 
-        //level nummer is regel nummer -120
-        new Instruction("Press the yellow or Green button 0o 017 times",Color.WHITE, new AmoundPressed(-1,6,-1,0, true)),
-        new Instruction("QUIKLY PRESS ANY BUTTON 30 TIMES!!",Color.WHITE, new AmoundPressed(7,0,0,0, true)),
-        new Instruction("Klik 1 keer, niet op geel", Color.WHITE, new AmoundPressed(0, 0, 2, -1 )),
-        new Instruction("Druk 15 keer.", Color.WHITE, new AmoundPressed(7,8,0,0, true)),
-        new Instruction("Druk op paars.", Color.WHITE, new AmoundPressed(1,1,0,0)),
-        new Instruction("Druk 4 keer", Color.WHITE, new AmoundPressed(0,0,0,-1, true)),
+        new Instruction("Druk 4 keer", Color.WHITE, new AmoundPressed(4,0,0,0)), 
+        new Instruction("QUIKLY PRESS ANY BUTTON 30 TIMES!!",Color.WHITE, new AmoundPressed(30,0,0,0, true)), 
+        new Instruction("Press the yellow or Green button 0o 017 times",Color.WHITE, new AmoundPressed(15,-1,-1,0, true)), 
+        new Instruction("Press the red or blue button 0o 024 times",Color.WHITE, new AmoundPressed(20,-1,0,-1, true)),
+        new Instruction("Press the blue button 0x 000a times",Color.WHITE, new AmoundPressed(0,0,10,0)), 
+        new Instruction("Press the Green button 0x 0010 times",Color.WHITE, new AmoundPressed(0,16,0,0)),
+        new Instruction("Press the Yellow button 0x 000F times",Color.WHITE, new AmoundPressed(0,0,0,15)),
+        // new Instruction("always press when you see a rat.",Color.WHITE, new AmoundPressed(0,0,0,0)),
+        new Instruction("Welke kleur is het licht uit de deur?.",Color.WHITE, new AmoundPressed(0,0,0,1)),
+        new Instruction("press any button 4 times.",Color.WHITE, new AmoundPressed(3,0,0,1, true)),
+        new Instruction("how many conners does a pentagon have?",Color.WHITE, new AmoundPressed(5,0,0,0, true)),
+        new Instruction("QUIKLY PRESS ANY BUTTON 15 TIMES!! ",Color.WHITE, new AmoundPressed(15,0,0,0, true)),
+        new Instruction("QUIKLY PRESS EVERYTHING!! except blue ",Color.BLUE, new AmoundPressed(1,0,-1,0, true)),
+        new Instruction("Press the blue button",Color.WHITE, new AmoundPressed(-1,-1,0,-1, 1)), 
+        new Instruction("Press the RED button",Color.WHITE, new AmoundPressed(0,-1,-1,-1, 1)), 
+        new Instruction("Press the Yellow button",Color.WHITE, new AmoundPressed(-1,-1,-1,0, 1)),
+        new Instruction("Press the Green button",Color.WHITE, new AmoundPressed(0,1,0,0)),
+        new Instruction("Press blue, then green",Color.WHITE, new AmoundPressed(0,1,1,0)),
+        new Instruction("Press yellow, then red",Color.WHITE, new AmoundPressed(1,0,0,1)),
+        new Instruction("Press every button once",Color.WHITE, new AmoundPressed(1,1,1,1)),
+        new Instruction("Do nothing",Color.WHITE, new AmoundPressed(0,0,0,0)),
+        new Instruction("Press all buttons once",Color.WHITE, new AmoundPressed(1,1,1,1)),
+        new Instruction("Press the red button when you see a rat",Color.WHITE, new AmoundPressed(1,0,0,0)),
+        new Instruction("DON'T PRESS ANY BUTTON",Color.WHITE, new AmoundPressed(0,0,0,0)),
+        new Instruction("Press the button that is the same color as the door",Color.WHITE, new AmoundPressed(0,0,0,1)),
+        new Instruction("PRESS ANY BUTTON",Color.WHITE, new AmoundPressed(1,0,0,0)),
+        new Instruction("Press either red or blue",Color.WHITE, new AmoundPressed(1,0,0,0)),
+        new Instruction("Press any button that is not green",Color.WHITE, new AmoundPressed(1,0,0,0)),
+        new Instruction("Press any button that is not yellow",Color.WHITE, new AmoundPressed(1,0,0,0)),
+        new Instruction("Press any button that is not red",Color.WHITE, new AmoundPressed(0,1,0,0)),
+        new Instruction("Press any button that is not blue",Color.WHITE, new AmoundPressed(1,0,0,0)),
+
+new Instruction( "always press when you see a RAT",Color.WHITE, new AmoundPressed(0,0,0,0, true)),
+
+
+        // new Instruction("Press the yellow or Green button 0o 017 times",Color.WHITE, new AmoundPressed(-1,6,-1,0, true)),
+        // new Instruction("QUIKLY PRESS ANY BUTTON 30 TIMES!!",Color.WHITE, new AmoundPressed(7,0,0,0, true)),
+        // new Instruction("Klik 1 keer, niet op geel", Color.WHITE, new AmoundPressed(0, 0, 2, -1 )),
+        // new Instruction("Druk 15 keer.", Color.WHITE, new AmoundPressed(7,8,0,0, true)),
+        // new Instruction("Druk op paars.", Color.WHITE, new AmoundPressed(1,1,0,0)),
+        // new Instruction("Druk 4 keer", Color.WHITE, new AmoundPressed(0,0,0,-1, true)),
 
     };
 
@@ -155,7 +189,7 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
     //level time
     public double remainingTime = 10;
     public double levelLength = 10;
-    public double decresingAmount = 1;
+    public double decresingAmount = 0.1;
 
     public boolean isPlaying = true;
 
@@ -171,7 +205,18 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
         GameApp.addFont("roboto32","src/main/resources/fonts/Roboto_SemiBold.ttf", 32);
         GameApp.addFont("roboto64","src/main/resources/fonts/Roboto_SemiBold.ttf", 64);
         GameApp.addFont("roboto12","src/main/resources/fonts/Roboto_SemiBold.ttf", 12);
-        GameApp.addTexture("background", "textures/Background.jpg");
+        GameApp.addTexture("blauweKnopUp", "textures/BlauwKnopSpite1.png");
+        GameApp.addTexture("blauweKnopDown", "textures/BlauwKnopSpite2.png");
+        GameApp.addTexture("geeleKnop", "textures/GeelKnopSpite1.png");
+        GameApp.addTexture("geeleKnop", "textures/GeelKnopSpite2.png");
+        GameApp.addTexture("groeneKnop", "textures/GroenKnopSpite1.png");
+        GameApp.addTexture("groeneKnop", "textures/GroenKnopSpite2.png");
+        GameApp.addTexture("roodeKnop", "textures/RoodKnopSprite1.png");
+        GameApp.addTexture("roodeKnop", "textures/RoodKnopSprite2.png");
+        GameApp.addTexture("controlRoom1", "textures/ControlRoomSpite1.png");
+        GameApp.addTexture("controlRoom2", "textures/ControlRoomSpite2.png");
+        GameApp.addTexture("controlRoom3", "textures/ControlRoomSpite3.png");
+
     }
 
     @Override
@@ -256,11 +301,21 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
     //standaard ingebouwde functie die runt wanneer window dicht, dispose all textures hier, zodat geen memorie leaks.
     @Override
     public void hide() {
-        GameApp.disposeTexture("Background");
         GameApp.disposeFont("roboto32");
         GameApp.disposeFont("roboto64");
         GameApp.disposeFont("roboto");
         GameApp.disposeFont("roboto12");
+        GameApp.disposeTexture("blauweKnopUp");
+        GameApp.disposeTexture("blauweKnopDown");
+        GameApp.disposeTexture("geeleKnop");
+        GameApp.disposeTexture("geeleKnop");
+        GameApp.disposeTexture("groeneKnop");
+        GameApp.disposeTexture("groeneKnop");
+        GameApp.disposeTexture("roodeKnop");
+        GameApp.disposeTexture("roodeKnop");
+        GameApp.disposeTexture("controlRoom1");
+        GameApp.disposeTexture("controlRoom2");
+        GameApp.disposeTexture("controlRoom3");
     }
 
 
@@ -332,7 +387,7 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
 
     //laat zien hoe veel tijd over is
     public void displayTimeLeft() {
-        String timeLeft = "Hallo - time left: " + (Math.ceil(remainingTime * 100.0) / 100.0);// (int) Math.ceil(remainingTime);
+        String timeLeft = "Hallo - time left: " + (int) Math.ceil(remainingTime); //(Math.ceil(remainingTime * 100.0) / 100.0);// 
         GameApp.drawText(
             "roboto64",
             timeLeft,
