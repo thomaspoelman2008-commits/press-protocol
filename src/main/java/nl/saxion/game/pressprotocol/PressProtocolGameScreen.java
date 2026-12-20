@@ -484,6 +484,8 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
             gameOverSoundId = -1;
             remainingTime = GAME_START_LEVEL_LENGTH;
             onGameOverScreen = false;
+            onStartScreen = true;
+            isPlaying = false;
         }
     };
 
@@ -499,7 +501,7 @@ public class PressProtocolGameScreen extends ScalableGameScreen {
     }
     //render start screen
     public void renderStartScreen() {
-         GameApp.drawTexture("controlRoom1", 0, 0, SCREEN_WORLD_WIDTH, SCREEN_WORLD_HEIGHT);
+        GameApp.drawTexture("controlRoom1", 0, 0, SCREEN_WORLD_WIDTH, SCREEN_WORLD_HEIGHT);
         GameApp.drawTextCentered("roboto64", "PRESS PROTOCOL", CENTER_X, CENTER_Y + 100, Color.WHITE);
         GameApp.drawTextCentered("roboto32", "Druk op ENTER om te starten", CENTER_X, CENTER_Y - 50, Color.WHITE);
 

@@ -7,6 +7,6 @@ public class Main {
     public static void main(String[] args) {
         GameApp.addScreen("PressProtocolGameScreen", new PressProtocolGameScreen());
 
-        GameApp.start("Press Protocol", 1280, 667, 60, false, "PressProtocolGameScreen");
+        GameApp.start("Press Protocol", 1920, 1000, 60, false, "PressProtocolGameScreen");
     }
 }
